@@ -1,8 +1,9 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations;
 
 namespace Biblioteka.Models
 {
-    public class User
+    public class User : IdentityUser
     {
         [Key]
         public Guid Id { get; set; } = Guid.NewGuid();
