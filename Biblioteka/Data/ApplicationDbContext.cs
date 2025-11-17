@@ -1,6 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.SqlServer;
-using Biblioteka.Models;
+﻿using Biblioteka.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace Biblioteka.Data
 {
@@ -12,6 +11,6 @@ namespace Biblioteka.Data
         }
 
         public DbSet<User> Users { get; set; }
+        public DbSet<Book> Books { get; set; }
     }
-
 }

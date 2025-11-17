@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations;
 
 namespace Biblioteka.Models
 {
@@ -21,5 +22,7 @@ namespace Biblioteka.Models
         [Required(ErrorMessage = "Password is required.")]
         [StringLength(100, MinimumLength = 6, ErrorMessage = "Password has to have at least 6 characters.")]
         public string Password { get; set; }
+        [Required(ErrorMessage = "Role is required.")]
+        public string Role { get; set; } = "User";
     }
 }
