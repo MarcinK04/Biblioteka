@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Biblioteka.Data;
 using Biblioteka.Models;
 
-[Authorize(Roles = "Admin")]
+[AdminOnly]
 public class AdminController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -13,50 +13,61 @@ public class AdminController : Controller
         _context = context;
     }
 
-    // Lista książek
+    [HttpGet]
     public IActionResult Books()
     {
         var books = _context.Books.ToList();
         return View(books);
     }
 
-    // Dodawanie książki
-    public IActionResult AddBook() => View();
-
-    [HttpPost]
-    public IActionResult AddBook(Book book)
+    [HttpGet]
+    public IActionResult AddBook()
     {
-        if (ModelState.IsValid)
-        {
-            _context.Books.Add(book);
-            _context.SaveChanges();
-            return RedirectToAction("Books");
-        }
-        return View(book);
+        return View("BookForm", new Book());
     }
 
-    // Edycja książki
+    [HttpGet]
     public IActionResult EditBook(Guid id)
     {
-        var book = _context.Books.Find(id);
-        if (book == null) return NotFound();
-        return View(book);
+        var book = _context.Books.FirstOrDefault(x => x.Id == id);
+        if (book == null)
+            return NotFound();
+
+        return View("BookForm", book);
     }
 
     [HttpPost]
-    public IActionResult EditBook(Book book)
+    public IActionResult SaveBook(Book model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
+            return View("BookForm", model);
+
+        if (model.Id == Guid.Empty)
         {
-            book.UpdatedAt = DateTime.Now;
-            _context.Books.Update(book);
-            _context.SaveChanges();
-            return RedirectToAction("Books");
+            model.Id = Guid.NewGuid();
+            model.CreatedAt = DateTime.Now;
+            _context.Books.Add(model);
         }
-        return View(book);
+        else
+        {
+            var existing = _context.Books.FirstOrDefault(x => x.Id == model.Id);
+            if (existing == null)
+                return NotFound();
+
+            existing.Title = model.Title;
+            existing.Author = model.Author;
+            existing.Genre = model.Genre;
+            existing.Description = model.Description;
+            existing.IsAvailable = model.IsAvailable;
+            existing.UpdatedAt = DateTime.Now;
+        }
+
+        _context.SaveChanges();
+
+        return RedirectToAction("Books");
     }
 
-    // Usuwanie książki
+    [HttpGet]
     public IActionResult DeleteBook(Guid id)
     {
         var book = _context.Books.Find(id);

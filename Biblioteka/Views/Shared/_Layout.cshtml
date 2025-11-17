@@ -46,7 +46,7 @@
                                 <a class="nav-link text-dark" asp-controller="Home" asp-action="Logout">Logout</a>
                             </li>
                         }
-                        @if (User.IsInRole("Admin"))
+                        @if (Context.Session.GetString("UserRole") == "Admin")
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Admin" asp-action="Books">Admin Panel</a>

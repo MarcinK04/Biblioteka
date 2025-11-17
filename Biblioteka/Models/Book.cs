@@ -5,7 +5,7 @@ namespace Biblioteka.Models
     public class Book
     {
         [Key]
-        public Guid Id { get; set; } = Guid.NewGuid();
+        public Guid Id { get; set; } = Guid.Empty;
 
         [Required(ErrorMessage = "Title is required.")]
         [StringLength(150)]

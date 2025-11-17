@@ -47,9 +47,9 @@ namespace Biblioteka.Controllers
                 return View();
             }
 
-            var result = _passwordHasher.VerifyHashedPassword(user, user.Password, password);
+            var hashed = Hasher.Hash(password);
 
-            if (result == PasswordVerificationResult.Failed)
+            if (hashed != user.Password)
             {
                 TempData["Error"] = "Nieprawid³owy login lub has³o.";
                 return View();
@@ -57,9 +57,11 @@ namespace Biblioteka.Controllers
 
             HttpContext.Session.SetString("UserName", user.Name);
             HttpContext.Session.SetString("UserEmail", user.Email);
+            HttpContext.Session.SetString("UserRole", user.Role);
 
             return RedirectToAction("Index");
         }
+
 
         public IActionResult Logout()
         {
@@ -87,7 +89,7 @@ namespace Biblioteka.Controllers
                 return View(model);
             }
 
-            model.Password = _passwordHasher.HashPassword(model, model.Password);
+            model.Password = Hasher.Hash(model.Password);
 
             _context.Users.Add(model);
             await _context.SaveChangesAsync();
