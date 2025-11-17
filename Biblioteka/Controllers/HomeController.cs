@@ -23,7 +23,8 @@ namespace Biblioteka.Controllers
 
         public IActionResult Index()
         {
-            return View();
+            var books = _context.Books.ToList();
+            return View(books);
         }
 
         public IActionResult Privacy()
