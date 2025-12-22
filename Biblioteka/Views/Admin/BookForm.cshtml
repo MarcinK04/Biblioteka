@@ -10,14 +10,12 @@
 <form asp-action="SaveBook" asp-controller="Admin" method="post">
     <input type="hidden" asp-for="Id" />
 
-    <!-- Title -->
     <div class="form-group">
         <label asp-for="Title"></label>
         <input asp-for="Title" class="form-control" />
         <span asp-validation-for="Title" class="text-danger"></span>
     </div>
 
-    <!-- Author -->
     <div class="form-group">
         <label>Author</label>
         <select asp-for="AuthorId" class="form-control" asp-items="ViewBag.Authors">
@@ -28,7 +26,6 @@
         <span asp-validation-for="NewAuthor" class="text-danger"></span>
     </div>
 
-    <!-- Genre -->
     <div class="form-group">
         <label>Genre</label>
         <select asp-for="GenreId" class="form-control" asp-items="ViewBag.Categories">
@@ -39,7 +36,6 @@
         <span asp-validation-for="NewCategory" class="text-danger"></span>
     </div>
 
-    <!-- Publisher -->
     <div class="form-group">
         <label>Publisher</label>
         <select asp-for="PublisherId" class="form-control" asp-items="ViewBag.Publishers">
@@ -48,18 +44,21 @@
         <span class="text-muted">Or add new:</span>
         <input asp-for="NewPublisher" class="form-control" placeholder="New publisher name" />
         <span asp-validation-for="NewPublisher" class="text-danger"></span>
+
+        <span class="text-muted">Publisher Address:</span>
+        <input asp-for="NewPublisherAddress" class="form-control" placeholder="New publisher address" />
+        <span asp-validation-for="NewPublisherAddress" class="text-danger"></span>
+
     </div>
 
-    <!-- Description -->
     <div class="form-group">
         <label asp-for="Description"></label>
         <textarea asp-for="Description" class="form-control"></textarea>
         <span asp-validation-for="Description" class="text-danger"></span>
     </div>
 
-    <!-- Availability -->
     <div class="form-group form-check">
-        <input asp-for="IsAvailable" class="form-check-input" />
+        <input asp-for="IsAvailable" class="form-check-input" />    
         <label asp-for="IsAvailable" class="form-check-label"></label>
     </div>
 

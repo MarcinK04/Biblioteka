@@ -42,18 +42,35 @@ public class AdminController : Controller
     public IActionResult AddBook()
     {
         LoadDropdowns();
-        return View("BookForm", new Book());
+        var vm = new BookViewModel();
+        return View("BookForm", vm);
     }
 
     [HttpGet]
     public IActionResult EditBook(Guid id)
     {
-        var book = _context.Books.FirstOrDefault(b => b.Id == id);
+        var book = _context.Books
+            .Include(b => b.Author)
+            .Include(b => b.Genre)
+            .Include(b => b.Publisher)
+            .FirstOrDefault(b => b.Id == id);
+
         if (book == null)
             return NotFound();
 
+        var vm = new BookViewModel
+        {
+            Id = book.Id,
+            Title = book.Title,
+            Description = book.Description,
+            AuthorId = book.AuthorId,
+            GenreId = book.GenreId,
+            PublisherId = book.PublisherId,
+            IsAvailable = book.IsAvailable
+        };
+
         LoadDropdowns();
-        return View("BookForm", book);
+        return View("BookForm", vm);
     }
 
     [HttpPost]
@@ -65,6 +82,7 @@ public class AdminController : Controller
             return View("BookForm", model);
         }
 
+        // Nowy autor
         if (!string.IsNullOrWhiteSpace(model.NewAuthor))
         {
             var author = _context.Authors
@@ -78,13 +96,19 @@ public class AdminController : Controller
             model.AuthorId = author.Id;
         }
 
+        // Nowy wydawca
         if (!string.IsNullOrWhiteSpace(model.NewPublisher))
         {
             var publisher = _context.Publishers
                 .FirstOrDefault(p => p.Name.ToLower() == model.NewPublisher.Trim().ToLower());
             if (publisher == null)
             {
-                publisher = new Publisher { Id = Guid.NewGuid(), Name = model.NewPublisher.Trim() };
+                publisher = new Publisher
+                {
+                    Id = Guid.NewGuid(),
+                    Name = model.NewPublisher.Trim(),
+                    Address = model.NewPublisherAddress?.Trim()
+                };
                 _context.Publishers.Add(publisher);
                 _context.SaveChanges();
             }
