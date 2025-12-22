@@ -1,10 +1,10 @@
 using Biblioteka.Data;
 using Biblioteka.Models;
+using Biblioteka.Enums;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Identity;
-
 
 namespace Biblioteka.Controllers
 {
@@ -23,7 +23,12 @@ namespace Biblioteka.Controllers
 
         public IActionResult Index()
         {
-            var books = _context.Books.ToList();
+            var books = _context.Books
+                .Include(b => b.Author)
+                .Include(b => b.Genre)
+                .Include(b => b.Publisher)
+                .ToList();
+
             return View(books);
         }
 
@@ -31,6 +36,7 @@ namespace Biblioteka.Controllers
         {
             return View();
         }
+
         [HttpGet]
         public IActionResult Login()
         {
@@ -48,9 +54,13 @@ namespace Biblioteka.Controllers
                 return View();
             }
 
-            var hashed = Hasher.Hash(password);
+            var result = _passwordHasher.VerifyHashedPassword(
+                user,
+                user.Password,
+                password
+            );
 
-            if (hashed != user.Password)
+            if (result == PasswordVerificationResult.Failed)
             {
                 TempData["Error"] = "Nieprawid³owy login lub has³o.";
                 return View();
@@ -58,17 +68,17 @@ namespace Biblioteka.Controllers
 
             HttpContext.Session.SetString("UserName", user.Name);
             HttpContext.Session.SetString("UserEmail", user.Email);
-            HttpContext.Session.SetString("UserRole", user.Role);
+            HttpContext.Session.SetString("UserRole", user.Role.ToString());
 
             return RedirectToAction("Index");
         }
-
 
         public IActionResult Logout()
         {
             HttpContext.Session.Clear();
             return RedirectToAction("Index");
         }
+
         [HttpGet]
         public IActionResult Register()
         {
@@ -82,15 +92,17 @@ namespace Biblioteka.Controllers
                 return View(model);
 
             var existingUser = await _context.Users
-                .FirstOrDefaultAsync(u => u.Email == model.Email);
+                .AnyAsync(u => u.Email == model.Email);
 
-            if (existingUser != null)
+            if (existingUser)
             {
                 ModelState.AddModelError("Email", "U¿ytkownik o takim adresie e-mail ju¿ istnieje.");
                 return View(model);
             }
 
-            model.Password = Hasher.Hash(model.Password);
+            model.Role = UserRole.User;
+
+            model.Password = _passwordHasher.HashPassword(model, model.Password);
 
             _context.Users.Add(model);
             await _context.SaveChangesAsync();
@@ -102,7 +114,10 @@ namespace Biblioteka.Controllers
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            return View(new ErrorViewModel
+            {
+                RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
+            });
         }
     }
 }

@@ -1,9 +1,10 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using Biblioteka.Data;
+﻿using Biblioteka.Data;
+using Biblioteka.Enums;
 using Biblioteka.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
-[AdminOnly]
 public class AdminController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -12,27 +13,46 @@ public class AdminController : Controller
     {
         _context = context;
     }
+    public override void OnActionExecuting(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext context)
+    {
+        var role = HttpContext.Session.GetString("UserRole");
+
+        if (string.IsNullOrEmpty(role) || role != UserRole.Admin.ToString())
+        {
+            context.Result = new RedirectToActionResult("Login", "Home", null);
+            return;
+        }
+
+        base.OnActionExecuting(context);
+    }
 
     [HttpGet]
     public IActionResult Books()
     {
-        var books = _context.Books.ToList();
+        var books = _context.Books
+            .Include(b => b.Author)
+            .Include(b => b.Genre)
+            .Include(b => b.Publisher)
+            .ToList();
+
         return View(books);
     }
 
     [HttpGet]
     public IActionResult AddBook()
     {
+        LoadDropdowns();
         return View("BookForm", new Book());
     }
 
     [HttpGet]
     public IActionResult EditBook(Guid id)
     {
-        var book = _context.Books.FirstOrDefault(x => x.Id == id);
+        var book = _context.Books.FirstOrDefault(b => b.Id == id);
         if (book == null)
             return NotFound();
 
+        LoadDropdowns();
         return View("BookForm", book);
     }
 
@@ -40,30 +60,32 @@ public class AdminController : Controller
     public IActionResult SaveBook(Book model)
     {
         if (!ModelState.IsValid)
+        {
+            LoadDropdowns();
             return View("BookForm", model);
+        }
 
         if (model.Id == Guid.Empty)
         {
-            model.Id = Guid.NewGuid();
             model.CreatedAt = DateTime.Now;
             _context.Books.Add(model);
         }
         else
         {
-            var existing = _context.Books.FirstOrDefault(x => x.Id == model.Id);
+            var existing = _context.Books.FirstOrDefault(b => b.Id == model.Id);
             if (existing == null)
                 return NotFound();
 
             existing.Title = model.Title;
-            existing.Author = model.Author;
-            existing.Genre = model.Genre;
             existing.Description = model.Description;
+            existing.AuthorId = model.AuthorId;
+            existing.GenreId = model.GenreId;
+            existing.PublisherId = model.PublisherId;
             existing.IsAvailable = model.IsAvailable;
             existing.UpdatedAt = DateTime.Now;
         }
 
         _context.SaveChanges();
-
         return RedirectToAction("Books");
     }
 
@@ -77,5 +99,12 @@ public class AdminController : Controller
             _context.SaveChanges();
         }
         return RedirectToAction("Books");
+    }
+
+    private void LoadDropdowns()
+    {
+        ViewBag.Authors = new SelectList(_context.Authors, "Id", "FullName");
+        ViewBag.Categories = new SelectList(_context.Genres, "Id", "Name");
+        ViewBag.Publishers = new SelectList(_context.Publishers, "Id", "Name");
     }
 }

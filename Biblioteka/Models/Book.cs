@@ -15,17 +15,18 @@ namespace Biblioteka.Models
         [StringLength(1000)]
         public string Description { get; set; }
 
-        [Required(ErrorMessage = "Author is required.")]
-        [StringLength(100)]
-        public string Author { get; set; }
+        public Guid AuthorId { get; set; }
+        public Author Author { get; set; }
 
         [Required]
         public DateTime CreatedAt { get; set; } = DateTime.Now;
-
         public DateTime? UpdatedAt { get; set; }
 
-        [StringLength(50)]
-        public string Genre { get; set; }
+        public Guid GenreId { get; set; }
+        public Genre Genre { get; set; }
+
+        public Guid PublisherId { get; set; }
+        public Publisher Publisher { get; set; }
 
         public bool IsAvailable { get; set; } = true;
     }
