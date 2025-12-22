@@ -25,6 +25,6 @@ namespace Biblioteka.Models
         public string Password { get; set; }
         [Required(ErrorMessage = "Role is required.")]
         public UserRole Role { get; set; } = UserRole.User;
-        public Cart Cart { get; set; }
+        public Cart? Cart { get; set; }
     }
 }

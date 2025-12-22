@@ -86,7 +86,7 @@ namespace Biblioteka.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Register(User model)
+        public async Task<IActionResult> Register(RegisterViewModel model)
         {
             if (!ModelState.IsValid)
                 return View(model);
@@ -99,12 +99,26 @@ namespace Biblioteka.Controllers
                 ModelState.AddModelError("Email", "U¿ytkownik o takim adresie e-mail ju¿ istnieje.");
                 return View(model);
             }
+            var user = new User
+            {
+                Id = Guid.NewGuid(),
+                Name = model.Name,
+                Lastname = model.Lastname,
+                Email = model.Email,
+                Role = UserRole.User
+            };
+            var cart = new Cart
+            {
+                Id = Guid.NewGuid(),
+                UserId = user.Id,
+                User = user
+            };
+            user.Cart = cart;
 
-            model.Role = UserRole.User;
+            user.Password = _passwordHasher.HashPassword(user, model.Password);
 
-            model.Password = _passwordHasher.HashPassword(model, model.Password);
-
-            _context.Users.Add(model);
+            _context.Users.Add(user);
+            _context.Carts.Add(cart);
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "Rejestracja przebieg³a pomyœlnie.";

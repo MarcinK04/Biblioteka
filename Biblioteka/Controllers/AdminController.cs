@@ -57,7 +57,7 @@ public class AdminController : Controller
     }
 
     [HttpPost]
-    public IActionResult SaveBook(Book model)
+    public IActionResult SaveBook(BookViewModel model)
     {
         if (!ModelState.IsValid)
         {
@@ -65,29 +65,79 @@ public class AdminController : Controller
             return View("BookForm", model);
         }
 
+        if (!string.IsNullOrWhiteSpace(model.NewAuthor))
+        {
+            var author = _context.Authors
+                .FirstOrDefault(a => a.FullName.ToLower() == model.NewAuthor.Trim().ToLower());
+            if (author == null)
+            {
+                author = new Author { Id = Guid.NewGuid(), FullName = model.NewAuthor.Trim() };
+                _context.Authors.Add(author);
+                _context.SaveChanges();
+            }
+            model.AuthorId = author.Id;
+        }
+
+        if (!string.IsNullOrWhiteSpace(model.NewPublisher))
+        {
+            var publisher = _context.Publishers
+                .FirstOrDefault(p => p.Name.ToLower() == model.NewPublisher.Trim().ToLower());
+            if (publisher == null)
+            {
+                publisher = new Publisher { Id = Guid.NewGuid(), Name = model.NewPublisher.Trim() };
+                _context.Publishers.Add(publisher);
+                _context.SaveChanges();
+            }
+            model.PublisherId = publisher.Id;
+        }
+
+        if (!string.IsNullOrWhiteSpace(model.NewCategory))
+        {
+            var category = _context.Genres
+                .FirstOrDefault(c => c.Name.ToLower() == model.NewCategory.Trim().ToLower());
+            if (category == null)
+            {
+                category = new Genre { Id = Guid.NewGuid(), Name = model.NewCategory.Trim() };
+                _context.Genres.Add(category);
+                _context.SaveChanges();
+            }
+            model.GenreId = category.Id;
+        }
+
+        Book book;
         if (model.Id == Guid.Empty)
         {
-            model.CreatedAt = DateTime.Now;
-            _context.Books.Add(model);
+            book = new Book
+            {
+                Id = Guid.NewGuid(),
+                Title = model.Title,
+                Description = model.Description,
+                AuthorId = model.AuthorId.Value,
+                PublisherId = model.PublisherId.Value,
+                GenreId = model.GenreId.Value,
+                IsAvailable = model.IsAvailable,
+                CreatedAt = DateTime.Now
+            };
+            _context.Books.Add(book);
         }
         else
         {
-            var existing = _context.Books.FirstOrDefault(b => b.Id == model.Id);
-            if (existing == null)
-                return NotFound();
+            book = _context.Books.FirstOrDefault(b => b.Id == model.Id);
+            if (book == null) return NotFound();
 
-            existing.Title = model.Title;
-            existing.Description = model.Description;
-            existing.AuthorId = model.AuthorId;
-            existing.GenreId = model.GenreId;
-            existing.PublisherId = model.PublisherId;
-            existing.IsAvailable = model.IsAvailable;
-            existing.UpdatedAt = DateTime.Now;
+            book.Title = model.Title;
+            book.Description = model.Description;
+            book.AuthorId = model.AuthorId.Value;
+            book.PublisherId = model.PublisherId.Value;
+            book.GenreId = model.GenreId.Value;
+            book.IsAvailable = model.IsAvailable;
+            book.UpdatedAt = DateTime.Now;
         }
 
         _context.SaveChanges();
         return RedirectToAction("Books");
     }
+
 
     [HttpGet]
     public IActionResult DeleteBook(Guid id)
