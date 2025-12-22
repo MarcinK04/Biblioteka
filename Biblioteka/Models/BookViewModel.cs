@@ -17,7 +17,7 @@ namespace Biblioteka.Models
         public string? NewPublisher { get; set; }
         public string? NewPublisherAddress { get; set; }
         public Guid? GenreId { get; set; }
-        public string? NewCategory { get; set; }
+        public string? NewGenre { get; set; }
 
         public bool IsAvailable { get; set; } = true;
     }

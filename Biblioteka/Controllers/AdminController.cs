@@ -82,7 +82,6 @@ public class AdminController : Controller
             return View("BookForm", model);
         }
 
-        // Nowy autor
         if (!string.IsNullOrWhiteSpace(model.NewAuthor))
         {
             var author = _context.Authors
@@ -96,7 +95,6 @@ public class AdminController : Controller
             model.AuthorId = author.Id;
         }
 
-        // Nowy wydawca
         if (!string.IsNullOrWhiteSpace(model.NewPublisher))
         {
             var publisher = _context.Publishers
@@ -115,13 +113,13 @@ public class AdminController : Controller
             model.PublisherId = publisher.Id;
         }
 
-        if (!string.IsNullOrWhiteSpace(model.NewCategory))
+        if (!string.IsNullOrWhiteSpace(model.NewGenre))
         {
             var category = _context.Genres
-                .FirstOrDefault(c => c.Name.ToLower() == model.NewCategory.Trim().ToLower());
+                .FirstOrDefault(c => c.Name.ToLower() == model.NewGenre.Trim().ToLower());
             if (category == null)
             {
-                category = new Genre { Id = Guid.NewGuid(), Name = model.NewCategory.Trim() };
+                category = new Genre { Id = Guid.NewGuid(), Name = model.NewGenre.Trim() };
                 _context.Genres.Add(category);
                 _context.SaveChanges();
             }
