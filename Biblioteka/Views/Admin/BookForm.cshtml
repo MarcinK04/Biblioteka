@@ -1,36 +1,65 @@
-﻿@model Biblioteka.Models.Book
+﻿@model Biblioteka.Models.BookViewModel
+
 @{
     var isNew = Model == null || Model.Id == default(Guid);
     ViewData["Title"] = isNew ? "Add Book" : "Edit Book";
 }
 
-
 <h2>@ViewData["Title"]</h2>
 
 <form asp-action="SaveBook" asp-controller="Admin" method="post">
     <input type="hidden" asp-for="Id" />
+
     <div class="form-group">
-        <label>Title</label>
+        <label asp-for="Title"></label>
         <input asp-for="Title" class="form-control" />
         <span asp-validation-for="Title" class="text-danger"></span>
     </div>
+
     <div class="form-group">
         <label>Author</label>
-        <input asp-for="Author" class="form-control" />
-        <span asp-validation-for="Author" class="text-danger"></span>
+        <select asp-for="AuthorId" class="form-control" asp-items="ViewBag.Authors">
+            <option value="">-- select author --</option>
+        </select>
+        <span class="text-muted">Or add new:</span>
+        <input asp-for="NewAuthor" class="form-control" placeholder="New author name" />
+        <span asp-validation-for="NewAuthor" class="text-danger"></span>
     </div>
+
     <div class="form-group">
         <label>Genre</label>
-        <input asp-for="Genre" class="form-control" />
+        <select asp-for="GenreId" class="form-control" asp-items="ViewBag.Categories">
+            <option value="">-- select genre --</option>
+        </select>
+        <span class="text-muted">Or add new:</span>
+        <input asp-for="NewGenre" class="form-control" placeholder="New genre name" />
+        <span asp-validation-for="NewGenre" class="text-danger"></span>
     </div>
+
     <div class="form-group">
-        <label>Description</label>
+        <label>Publisher</label>
+        <select asp-for="PublisherId" class="form-control" asp-items="ViewBag.Publishers">
+            <option value="">-- select publisher --</option>
+        </select>
+        <span class="text-muted">Or add new:</span>
+        <input asp-for="NewPublisher" class="form-control" placeholder="New publisher name" />
+        <span asp-validation-for="NewPublisher" class="text-danger"></span>
+
+        <span class="text-muted">Publisher Address:</span>
+        <input asp-for="NewPublisherAddress" class="form-control" placeholder="New publisher address" />
+        <span asp-validation-for="NewPublisherAddress" class="text-danger"></span>
+
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Description"></label>
         <textarea asp-for="Description" class="form-control"></textarea>
         <span asp-validation-for="Description" class="text-danger"></span>
     </div>
+
     <div class="form-group form-check">
-        <input asp-for="IsAvailable" class="form-check-input" />
-        <label asp-for="IsAvailable" class="form-check-label">Available</label>
+        <input asp-for="IsAvailable" class="form-check-input" />    
+        <label asp-for="IsAvailable" class="form-check-label"></label>
     </div>
 
     <button type="submit" class="btn btn-primary">Save</button>

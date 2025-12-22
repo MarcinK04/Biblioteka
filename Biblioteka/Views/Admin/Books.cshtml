@@ -1,24 +1,27 @@
 ﻿@model IEnumerable<Biblioteka.Models.Book>
+
 @{
-    ViewData["Title"] = "Admin Panel - Books";
+    ViewData["Title"] = "Home Page";
 }
 
-<h2>Admin Panel - Books</h2>
+<div class="text-center">
+    <h1 class="display-4">Library</h1>
+</div>
 
-<p>
-    <a class="btn btn-success" asp-action="AddBook">Add New Book</a>
-</p>
+<h2>Books</h2>
+
+<a class="btn btn-primary btn-sm" asp-action="AddBook">Add</a>
 
 <table class="table table-striped">
     <thead>
-        <tr>
+        <tr>    
             <th>Title</th>
             <th>Author</th>
             <th>Genre</th>
+            <th>Publisher</th>
             <th>Available</th>
             <th>Created At</th>
             <th>Updated At</th>
-            <th>Actions</th>
         </tr>
     </thead>
     <tbody>
@@ -26,8 +29,9 @@
         {
             <tr>
                 <td>@book.Title</td>
-                <td>@book.Author</td>
-                <td>@book.Genre</td>
+                <td>@book.Author?.FullName</td>
+                <td>@book.Genre?.Name</td>
+                <td>@book.Publisher?.Name</td>
                 <td>@(book.IsAvailable ? "Yes" : "No")</td>
                 <td>@book.CreatedAt.ToString("yyyy-MM-dd")</td>
                 <td>@book.UpdatedAt?.ToString("yyyy-MM-dd")</td>
