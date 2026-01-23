@@ -1,0 +1,49 @@
+﻿@model IEnumerable<Biblioteka.Models.BorrowItem>
+
+<h2>Borrow Management</h2>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>User</th>
+            <th>Book</th>
+            <th>Quantity</th>
+            <th>Status</th>
+            <th>Update</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Borrow.User.Name</td>
+                <td>@item.Book.Title</td>
+                <td>@item.Quantity</td>
+                <td>@item.Status</td>
+                <td>
+                    <form method="post" asp-action="UpdateBorrowStatus">
+                        <input type="hidden" name="borrowItemId" value="@item.Id" />
+
+                        <select name="status" class="form-select form-select-sm">
+                            @foreach (var s in Enum.GetValues(typeof(Biblioteka.Enums.BorrowStatus)))
+                            {
+                                if (s.Equals(item.Status))
+                                {
+                                    @:
+                                    <option value="@s" selected>@s</option>
+                                }
+                                else
+                                {
+                                    @:
+                                    <option value="@s">@s</option>
+                                }
+                            }
+                        </select>
+
+                        <button type="submit" class="btn btn-sm btn-success mt-1">Update</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

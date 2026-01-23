@@ -1,0 +1,39 @@
+﻿@model IEnumerable<Biblioteka.Models.Borrow>
+
+<h2>My Borrowed Books</h2>
+
+@foreach (var borrow in Model)
+{
+    <div class="card mb-3">
+        <div class="card-header">
+            Borrow Date: @borrow.BorrowDate.ToString("yyyy-MM-dd")
+        </div>
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Quantity</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in borrow.BorrowItems)
+                    {
+                        <tr>
+                            <td>@item.Book.Title</td>
+                            <td>@item.Quantity</td>
+                            <td>@item.Status</td>
+                            <td>
+                                @if (item.Status == Biblioteka.Enums.BorrowStatus.Borrowed)
+                                {
+                                    <a asp-action="ReturnBook" asp-route-borrowItemId="@item.Id" class="btn btn-sm btn-primary">Return</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

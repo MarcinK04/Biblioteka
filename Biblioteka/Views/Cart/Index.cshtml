@@ -1,0 +1,45 @@
+﻿@model Biblioteka.Models.Cart
+
+<table class="table">
+    <tr>
+        <th>Title</th>
+        <th>Quantity</th>
+        <th>Actions</th>
+    </tr>
+
+    @foreach (var item in Model.CartItems)
+    {
+        <tr>
+            <td>@item.Book.Title</td>
+            <td>@item.Quantity</td>
+            <td>
+                <form asp-action="RemoveQuantity" method="post" class="d-inline">
+                    <input type="hidden" name="id" value="@item.Id" />
+                    <input type="hidden" name="quantity" value="1" />
+                    <button type="submit" class="btn btn-warning btn-sm">-1</button>
+                </form>
+
+                <form asp-action="AddOne" method="post" class="d-inline">
+                    <input type="hidden" name="id" value="@item.Id" />
+                    <button type="submit" class="btn btn-success btn-sm">+1</button>
+                </form>
+
+                <form asp-action="Remove" method="post" class="d-inline">
+                    <input type="hidden" name="id" value="@item.Id" />
+                    <button type="submit" class="btn btn-danger btn-sm">Remove all</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>
+
+@if (Model.CartItems != null && Model.CartItems.Any())
+{
+    <form asp-controller="Borrow" asp-action="BorrowFromCart" method="post" class="mt-3">
+        <button type="submit" class="btn btn-primary">Borrow All Books</button>
+    </form>
+}
+else
+{
+    <p class="text-muted">Your cart is empty.</p>
+}

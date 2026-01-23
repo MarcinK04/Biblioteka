@@ -1,39 +1,48 @@
-﻿@model IEnumerable<Biblioteka.Models.Book>
-
-@{
-    ViewData["Title"] = "Home Page";
+﻿@{
+    ViewData["Title"] = "Online Library";
+    var isLogged = Context.Session.GetString("UserEmail") != null;
+    var role = Context.Session.GetString("UserRole");
 }
 
-<div class="text-center">
-    <h1 class="display-4">Library</h1>
-</div>
+<div class="container mt-5 text-center">
+    <h1 class="display-3">📚 Online Library</h1>
+    <p class="lead mt-4">
+        Borrow books online, manage your cart and check availability in real time.
+    </p>
 
-<h2>Books</h2>
+    <hr />
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Title</th>
-            <th>Author</th>
-            <th>Genre</th>
-            <th>Publisher</th>
-            <th>Available</th>
-            <th>Created At</th>
-            <th>Updated At</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var book in Model)
+    <div class="row mt-4 text-center">
+        <div class="col-md-4 mb-3">
+            <h3>📚 Explore Our Collection</h3>
+            <p>Discover a wide variety of books and materials from different genres and authors. Find something new every day.</p>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <h3>🔍 Easy Search</h3>
+            <p>Use our intuitive search and filtering tools to quickly locate books or topics that interest you.</p>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <h3>📖 Stay Informed</h3>
+            <p>Keep up to date with our latest additions and featured collections to enhance your reading experience.</p>
+        </div>
+    </div>
+
+
+    <div class="mt-5">
+        <a asp-action="Shop" class="btn btn-primary btn-lg">
+			Go to Shop
+        </a>
+
+        @if (!isLogged)
         {
-            <tr>
-                <td>@book.Title</td>
-                <td>@book.Author?.FullName</td>
-                <td>@book.Genre?.Name</td>
-                <td>@book.Publisher?.Name</td>
-                <td>@(book.IsAvailable ? "Yes" : "No")</td>
-                <td>@book.CreatedAt.ToString("yyyy-MM-dd")</td>
-                <td>@book.UpdatedAt?.ToString("yyyy-MM-dd")</td>
-            </tr>
+            <a asp-action="Login" class="btn btn-outline-success btn-lg ms-3">
+                Log in
+            </a>
+            <a asp-action="Register" class="btn btn-outline-success btn-lg ms-3">
+                Register
+            </a>
         }
-    </tbody>
-</table>
+    </div>
+</div>

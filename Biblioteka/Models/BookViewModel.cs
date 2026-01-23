@@ -19,6 +19,6 @@ namespace Biblioteka.Models
         public Guid? GenreId { get; set; }
         public string? NewGenre { get; set; }
 
-        public bool IsAvailable { get; set; } = true;
+        public int Stock { get; set; }
     }
 }

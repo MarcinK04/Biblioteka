@@ -1,0 +1,62 @@
+﻿@using Biblioteka.Enums
+@model IEnumerable<Biblioteka.Models.Book>
+
+@{
+    ViewData["Title"] = "Store Page";
+    var role = Context.Session.GetString("UserRole");
+    var isLogged = Context.Session.GetString("UserEmail") != null;
+}
+
+<div class="text-center">
+    <h2>Library Store</h2>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Genre</th>
+            <th>Publisher</th>
+            <th>Stock</th>
+            <th>Created At</th>
+            <th>Updated At</th>
+            @if (isLogged && role == UserRole.User.ToString())
+            {
+                <th>Action</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var book in Model)
+        {
+            <tr>
+                <td>@book.Title</td>
+                <td>@book.Author?.FullName</td>
+                <td>@book.Genre?.Name</td>
+                <td>@book.Publisher?.Name</td>
+                <td>@book.Stock</td>
+                <td>@book.CreatedAt.ToString("yyyy-MM-dd")</td>
+                <td>@book.UpdatedAt?.ToString("yyyy-MM-dd")</td>
+
+                @if (isLogged && role == UserRole.User.ToString())
+                {
+                    <td>
+                        @if (book.Stock > 0)
+                        {
+                            <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-flex">
+                                <input type="hidden" name="bookId" value="@book.Id" />
+                                <input type="number" name="quantity" value="1" min="1" max="@book.Stock" class="form-control form-control-sm me-1" style="width:70px;" />
+                                <button type="submit" class="btn btn-sm btn-success">Add</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-danger">Out of stock</span>
+                        }
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
