@@ -66,7 +66,7 @@ public class AdminController : Controller
             AuthorId = book.AuthorId,
             GenreId = book.GenreId,
             PublisherId = book.PublisherId,
-            IsAvailable = book.IsAvailable
+            Stock = book.Stock
         };
 
         LoadDropdowns();
@@ -137,7 +137,7 @@ public class AdminController : Controller
                 AuthorId = model.AuthorId.Value,
                 PublisherId = model.PublisherId.Value,
                 GenreId = model.GenreId.Value,
-                IsAvailable = model.IsAvailable,
+                Stock = model.Stock,
                 CreatedAt = DateTime.Now
             };
             _context.Books.Add(book);
@@ -152,7 +152,7 @@ public class AdminController : Controller
             book.AuthorId = model.AuthorId.Value;
             book.PublisherId = model.PublisherId.Value;
             book.GenreId = model.GenreId.Value;
-            book.IsAvailable = model.IsAvailable;
+            book.Stock = model.Stock;
             book.UpdatedAt = DateTime.Now;
         }
 

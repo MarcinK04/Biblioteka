@@ -1,0 +1,16 @@
+﻿<table class="table">
+    @foreach (var book in Model)
+    {
+        <tr>
+            <form asp-action="UpdateStock">
+            <td>@book.Author?.FullName</td>
+            <td>@book.Title</td>
+            <td>
+                <input type="number" name="stock" value="@book.Stock" />
+                <input type="hidden" name="id" value="@book.Id" />
+            </td>
+            <td><button type="submit" class="btn btn-sm btn-success">Save</button></td>
+            </form>
+        </tr>
+    }
+</table>

@@ -58,11 +58,11 @@ namespace Biblioteka.Migrations
                     b.Property<Guid>("GenreId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<bool>("IsAvailable")
-                        .HasColumnType("bit");
-
                     b.Property<Guid>("PublisherId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Stock")
+                        .HasColumnType("int");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -194,6 +194,50 @@ namespace Biblioteka.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("Borrow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("BorrowDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Borrows");
+                });
+
+            modelBuilder.Entity("BorrowItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BookId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BorrowId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ReturnDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookId");
+
+                    b.HasIndex("BorrowId");
+
+                    b.ToTable("BorrowItems");
+                });
+
             modelBuilder.Entity("Biblioteka.Models.Book", b =>
                 {
                     b.HasOne("Biblioteka.Models.Author", "Author")
@@ -251,6 +295,25 @@ namespace Biblioteka.Migrations
                     b.Navigation("Cart");
                 });
 
+            modelBuilder.Entity("BorrowItem", b =>
+                {
+                    b.HasOne("Biblioteka.Models.Book", "Book")
+                        .WithMany()
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Borrow", "Borrow")
+                        .WithMany("BorrowItems")
+                        .HasForeignKey("BorrowId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+
+                    b.Navigation("Borrow");
+                });
+
             modelBuilder.Entity("Biblioteka.Models.Author", b =>
                 {
                     b.Navigation("Books");
@@ -273,8 +336,12 @@ namespace Biblioteka.Migrations
 
             modelBuilder.Entity("Biblioteka.Models.User", b =>
                 {
-                    b.Navigation("Cart")
-                        .IsRequired();
+                    b.Navigation("Cart");
+                });
+
+            modelBuilder.Entity("Borrow", b =>
+                {
+                    b.Navigation("BorrowItems");
                 });
 #pragma warning restore 612, 618
         }

@@ -23,6 +23,11 @@ namespace Biblioteka.Controllers
 
         public IActionResult Index()
         {
+            return View();
+        }
+
+        public IActionResult Shop()
+        {
             var books = _context.Books
                 .Include(b => b.Author)
                 .Include(b => b.Genre)
@@ -66,6 +71,7 @@ namespace Biblioteka.Controllers
                 return View();
             }
 
+            HttpContext.Session.SetString("UserId", user.Id.ToString());
             HttpContext.Session.SetString("UserName", user.Name);
             HttpContext.Session.SetString("UserEmail", user.Email);
             HttpContext.Session.SetString("UserRole", user.Role.ToString());

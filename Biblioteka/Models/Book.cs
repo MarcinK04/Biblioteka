@@ -28,6 +28,8 @@ namespace Biblioteka.Models
         public Guid PublisherId { get; set; }
         public Publisher Publisher { get; set; }
 
-        public bool IsAvailable { get; set; } = true;
+        public int Stock { get; set; } = 0;
+        public bool IsAvailable => Stock > 0;
+
     }
 }
