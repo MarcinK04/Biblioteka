@@ -45,6 +45,7 @@ namespace Biblioteka.Controllers
         [HttpGet]
         public IActionResult Login()
         {
+            TempData.Remove("Error");
             return View();
         }
 

@@ -12,26 +12,23 @@
 
     <hr />
 
-    <div class="row mt-4">
-        <div class="col-md-4">
-            <h3>📖 Book catalogue</h3>
-            <p>Search through books by authors, genres and publishers.</p>
+    <div class="row mt-4 text-center">
+        <div class="col-md-4 mb-3">
+            <h3>📚 Explore Our Collection</h3>
+            <p>Discover a wide variety of books and materials from different genres and authors. Find something new every day.</p>
         </div>
-        @if (Context.Session.GetString("UserRole") == "User")
-        {
-            <div class="col-md-4">
-                <h3>🛒 Cart</h3>
-                <p>Add books to cart and borrow them online.</p>
-            </div>
-        }
-        @if (Context.Session.GetString("UserRole") == "Employee")
-        {
-            <div class="col-md-4">
-                <h3>👨‍💼 Employee panel</h3>
-                <p>Manage stock and book lending.</p>
-            </div>
-        }
+
+        <div class="col-md-4 mb-3">
+            <h3>🔍 Easy Search</h3>
+            <p>Use our intuitive search and filtering tools to quickly locate books or topics that interest you.</p>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <h3>📖 Stay Informed</h3>
+            <p>Keep up to date with our latest additions and featured collections to enhance your reading experience.</p>
+        </div>
     </div>
+
 
     <div class="mt-5">
         <a asp-action="Shop" class="btn btn-primary btn-lg">

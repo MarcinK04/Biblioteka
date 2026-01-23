@@ -8,7 +8,7 @@
 }
 
 <div class="text-center">
-    <h2>Library</h2>
+    <h2>Library Store</h2>
 </div>
 
 <table class="table table-striped">
@@ -21,7 +21,6 @@
             <th>Stock</th>
             <th>Created At</th>
             <th>Updated At</th>
-
             @if (isLogged && role == UserRole.User.ToString())
             {
                 <th>Action</th>
@@ -45,18 +44,16 @@
                     <td>
                         @if (book.Stock > 0)
                         {
-                            <a asp-controller="Cart"
-                               asp-action="AddToCart"
-                               asp-route-bookId="@book.Id"
-                               class="btn btn-sm btn-success">
-                                Add to cart
-                            </a>
+                            <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-flex">
+                                <input type="hidden" name="bookId" value="@book.Id" />
+                                <input type="number" name="quantity" value="1" min="1" max="@book.Stock" class="form-control form-control-sm me-1" style="width:70px;" />
+                                <button type="submit" class="btn btn-sm btn-success">Add</button>
+                            </form>
                         }
                         else
                         {
                             <span class="text-danger">Out of stock</span>
                         }
-
                     </td>
                 }
             </tr>

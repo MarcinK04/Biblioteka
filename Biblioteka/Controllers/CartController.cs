@@ -27,8 +27,11 @@ public class CartController : Controller
 
         return View(cart);
     }
-    public IActionResult AddToCart(Guid bookId)
+    [HttpPost]
+    public IActionResult AddToCart(Guid bookId, int quantity)
     {
+        if (quantity <= 0) quantity = 1;
+
         var userId = GetUserId();
         var cart = _context.Carts.First(c => c.UserId == userId);
 
@@ -48,19 +51,22 @@ public class CartController : Controller
             {
                 CartId = cart.Id,
                 BookId = bookId,
-                Quantity = 1
+                Quantity = Math.Min(quantity, book.Stock)
             };
             _context.CartItems.Add(item);
         }
         else
         {
-            if (item.Quantity >= book.Stock)
+            int newQuantity = item.Quantity + quantity;
+            if (newQuantity > book.Stock)
             {
-                TempData["Error"] = "Not enough copies in stock.";
-                return RedirectToAction("Shop", "Home");
+                TempData["Error"] = $"Cannot add more than {book.Stock} copies of {book.Title}.";
+                item.Quantity = book.Stock;
             }
-
-            item.Quantity++;
+            else
+            {
+                item.Quantity = newQuantity;
+            }
         }
 
         _context.SaveChanges();

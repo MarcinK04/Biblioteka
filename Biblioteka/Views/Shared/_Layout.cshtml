@@ -40,6 +40,9 @@
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Home" asp-action="Logout">Logout</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Shop">Store</a>
+                            </li>
 
                             @if (Context.Session.GetString("UserRole") == "Admin")
                             {
@@ -57,6 +60,20 @@
                             {
                                 <li class="nav-item">
                                     <a class="nav-link text-dark" asp-controller="Employee" asp-action="Stock">Stock Management</a>
+                                </li>
+                            }
+
+                            @if (Context.Session.GetString("UserRole") == "User")
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Borrow" asp-action="Index">My Borrows</a>
+                                </li>
+                            }
+
+                            @if (Context.Session.GetString("UserRole") == "Employee" || Context.Session.GetString("UserRole") == "Admin")
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Borrow" asp-action="Admin">Manage Borrows</a>
                                 </li>
                             }
                         }

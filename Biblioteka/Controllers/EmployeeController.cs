@@ -32,20 +32,13 @@ public class EmployeeController : Controller
         return View(books);
     }
 
-    [HttpPost]
-    public IActionResult UpdateStock(Guid id, int stock)
-    {
-        var book = _context.Books.Find(id);
-        book.Stock = stock;
-        _context.SaveChanges();
-        return RedirectToAction("Stock");
-    }
     public IActionResult BorrowAdmin()
     {
         var borrows = _context.BorrowItems
             .Include(bi => bi.Book)
             .Include(bi => bi.Borrow)
             .ThenInclude(b => b.User)
+            .OrderByDescending(bi => bi.Borrow.BorrowDate)
             .ToList();
 
         return View(borrows);
@@ -60,17 +53,25 @@ public class EmployeeController : Controller
 
         if (item != null)
         {
-            item.Status = status;
+            if (item.Status == BorrowStatus.Returned && status != BorrowStatus.Returned)
+            {
+                TempData["Error"] = "Cannot change status of returned book.";
+                return RedirectToAction("BorrowAdmin");
+            }
 
-            if (status == BorrowStatus.InLibrary)
+            if (item.Status != BorrowStatus.Borrowed && status == BorrowStatus.Borrowed)
+            {
+                item.Book.Stock -= item.Quantity;
+            }
+            else if (item.Status == BorrowStatus.Borrowed && status == BorrowStatus.Returned)
             {
                 item.Book.Stock += item.Quantity;
             }
 
+            item.Status = status;
             _context.SaveChanges();
         }
 
         return RedirectToAction("BorrowAdmin");
     }
-
 }
