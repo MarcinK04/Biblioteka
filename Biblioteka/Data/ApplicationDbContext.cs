@@ -19,6 +19,7 @@ namespace Biblioteka.Data
         public DbSet<CartItem> CartItems { get; set; }
         public DbSet<Borrow> Borrows { get; set; }
         public DbSet<BorrowItem> BorrowItems { get; set; }
+        public DbSet<News> News { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

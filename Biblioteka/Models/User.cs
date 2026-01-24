@@ -24,6 +24,7 @@ namespace Biblioteka.Models
         [StringLength(100, MinimumLength = 6, ErrorMessage = "Password has to have at least 6 characters.")]
         public string Password { get; set; }
         [Required(ErrorMessage = "Role is required.")]
+        public bool IsApproved { get; set; } = false;
         public UserRole Role { get; set; } = UserRole.User;
         public Cart? Cart { get; set; }
     }

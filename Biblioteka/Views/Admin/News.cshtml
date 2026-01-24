@@ -1,0 +1,20 @@
+﻿@model IEnumerable<Biblioteka.Models.News>
+
+<h2>News Management</h2>
+
+<a asp-action="CreateNews" class="btn btn-primary mb-3">➕ Add News</a>
+
+<table class="table">
+    <tr>
+        <th>Title</th>
+        <th>Date</th>
+    </tr>
+
+    @foreach (var n in Model)
+    {
+        <tr>
+            <td>@n.Title</td>
+            <td>@n.CreatedAt</td>
+        </tr>
+    }
+</table>

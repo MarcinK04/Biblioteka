@@ -23,7 +23,18 @@ namespace Biblioteka.Controllers
 
         public IActionResult Index()
         {
-            return View();
+            var latestBooks = _context.Books
+                .OrderByDescending(b => b.CreatedAt)
+                .Take(3)
+                .ToList();
+
+            var news = _context.News
+                .OrderByDescending(n => n.CreatedAt)
+                .Take(5)
+                .ToList();
+
+            ViewBag.News = news;
+            return View(latestBooks);
         }
 
         public IActionResult Shop()
@@ -53,10 +64,16 @@ namespace Biblioteka.Controllers
         public async Task<IActionResult> Login(string email, string password)
         {
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
-
+            
             if (user == null)
             {
                 TempData["Error"] = "Nieprawid³owy login lub has³o.";
+                return View();
+            }
+
+            if (!user.IsApproved)
+            {
+                TempData["Error"] = "Account is not approved by admin yet.";
                 return View();
             }
 
@@ -112,8 +129,10 @@ namespace Biblioteka.Controllers
                 Name = model.Name,
                 Lastname = model.Lastname,
                 Email = model.Email,
-                Role = UserRole.User
+                Role = UserRole.User,
+                IsApproved = false
             };
+
             var cart = new Cart
             {
                 Id = Guid.NewGuid(),

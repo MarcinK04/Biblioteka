@@ -1,0 +1,32 @@
+﻿@model IEnumerable<Biblioteka.Models.User>
+
+<h2>Readers Management</h2>
+
+<table class="table table-striped">
+    <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Approved</th>
+        <th>Actions</th>
+    </tr>
+
+    @foreach (var u in Model)
+    {
+        <tr>
+            <td>@u.Name @u.Lastname</td>
+            <td>@u.Email</td>
+            <td>@u.IsApproved</td>
+            <td>
+                @if (u.IsApproved)
+                {
+                    <a asp-action="BlockReader" asp-route-id="@u.Id" class="btn btn-warning btn-sm">
+                        Block
+                    </a>
+                }
+                <a asp-action="DeleteReader" asp-route-id="@u.Id" class="btn btn-danger btn-sm">
+                    Delete
+                </a>
+            </td>
+        </tr>
+    }
+</table>
