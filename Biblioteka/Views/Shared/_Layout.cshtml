@@ -20,9 +20,6 @@
                 </button>
                 <div class="collapse navbar-collapse" id="navbarCollapse">
                     <ul class="navbar-nav me-auto mb-2 mb-sm-0">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
                         <li>
                             <button id="darkToggle" class="btn btn-outline-dark ms-2">
                                 🌙 Dark Mode
@@ -49,6 +46,15 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Home" asp-action="Shop">Store</a>
                             </li>
+
+                            @if (Context.Session.GetString("UserEmail") != null)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Search" asp-action="History">
+                                        Search History
+                                    </a>
+                                </li>
+                            }
 
                             @if (Context.Session.GetString("UserRole") == "Admin")
                             {
@@ -88,7 +94,7 @@
 
     <footer class="border-top footer text-muted mt-3">
         <div class="container">
-            &copy; 2025 - Biblioteka - <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2025 - Biblioteka
         </div>
     </footer>
     <script src="~/js/darkmode.js"></script>

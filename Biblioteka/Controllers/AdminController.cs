@@ -234,4 +234,17 @@ public class AdminController : Controller
         return RedirectToAction("News");
     }
 
+    [HttpGet]
+    public IActionResult DeleteNews(Guid id)
+    {
+        var news = _context.News.Find(id);
+        if (news != null)
+        {
+            _context.News.Remove(news);
+            _context.SaveChanges();
+        }
+
+        return RedirectToAction("News");
+    }
+
 }

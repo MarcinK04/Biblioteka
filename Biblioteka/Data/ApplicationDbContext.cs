@@ -20,6 +20,8 @@ namespace Biblioteka.Data
         public DbSet<Borrow> Borrows { get; set; }
         public DbSet<BorrowItem> BorrowItems { get; set; }
         public DbSet<News> News { get; set; }
+        public DbSet<SearchHistory> SearchHistories { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

@@ -24,6 +24,7 @@ namespace Biblioteka.Controllers
         public IActionResult Index()
         {
             var latestBooks = _context.Books
+                .Include(b => b.Author)
                 .OrderByDescending(b => b.CreatedAt)
                 .Take(3)
                 .ToList();
@@ -37,21 +38,90 @@ namespace Biblioteka.Controllers
             return View(latestBooks);
         }
 
-        public IActionResult Shop()
+        public IActionResult Shop(string query, bool fromHistory = false)
         {
             var books = _context.Books
                 .Include(b => b.Author)
                 .Include(b => b.Genre)
                 .Include(b => b.Publisher)
-                .ToList();
+                .AsQueryable();
 
-            return View(books);
+            if (!string.IsNullOrWhiteSpace(query))
+            {
+                books = ApplyAdvancedSearch(books, query);
+
+                if (!fromHistory)
+                {
+                    var userIdString = HttpContext.Session.GetString("UserId");
+                    if (userIdString != null)
+                    {
+                        _context.SearchHistories.Add(new SearchHistory
+                        {
+                            Id = Guid.NewGuid(),
+                            UserId = Guid.Parse(userIdString),
+                            Query = query,
+                            CreatedAt = DateTime.Now
+                        });
+                        _context.SaveChanges();
+                    }
+                }
+            }
+
+            return View(books.ToList());
         }
 
-        public IActionResult Privacy()
+        private IQueryable<Book> ApplyAdvancedSearch(IQueryable<Book> books, string query)
         {
-            return View();
+            var tokens = query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+            IQueryable<Book> result = books;
+            string lastOperator = "AND";
+
+            foreach (var token in tokens)
+            {
+                var upper = token.ToUpper();
+
+                if (upper == "AND" || upper == "OR" || upper == "NOT")
+                {
+                    lastOperator = upper;
+                    continue;
+                }
+
+                var term = token.ToLower();
+
+                if (lastOperator == "AND")
+                {
+                    result = result.Where(b =>
+                        b.Title.ToLower().Contains(term) ||
+                        b.Author.FullName.ToLower().Contains(term) ||
+                        b.Publisher.Name.ToLower().Contains(term) ||
+                        b.Genre.Name.ToLower().Contains(term)
+                    );
+                }
+                else if (lastOperator == "OR")
+                {
+                    result = result.Concat(books.Where(b =>
+                        b.Title.ToLower().Contains(term) ||
+                        b.Author.FullName.ToLower().Contains(term) ||
+                        b.Publisher.Name.ToLower().Contains(term) ||
+                        b.Genre.Name.ToLower().Contains(term)
+                    )).Distinct();
+                }
+                else if (lastOperator == "NOT")
+                {
+                    result = result.Where(b =>
+                        !b.Title.ToLower().Contains(term) &&
+                        !b.Author.FullName.ToLower().Contains(term) &&
+                        !b.Publisher.Name.ToLower().Contains(term) &&
+                        !b.Genre.Name.ToLower().Contains(term)
+                    );
+                }
+            }
+
+            return result;
         }
+
+
 
         [HttpGet]
         public IActionResult Login()

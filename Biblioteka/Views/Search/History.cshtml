@@ -1,0 +1,24 @@
+﻿@model IEnumerable<Biblioteka.Models.SearchHistory>
+
+<h2>Search History</h2>
+
+<table class="table table-striped">
+    <tr>
+        <th>Query</th>
+        <th>Date</th>
+        <th>Action</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Query</td>
+            <td>@item.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+            <td>
+                <a asp-action="Repeat" asp-route-query="@item.Query" class="btn btn-sm btn-primary">
+                    Repeat
+                </a>
+            </td>
+        </tr>
+    }
+</table>
