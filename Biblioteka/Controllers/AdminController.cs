@@ -179,4 +179,72 @@ public class AdminController : Controller
         ViewBag.Categories = new SelectList(_context.Genres, "Id", "Name");
         ViewBag.Publishers = new SelectList(_context.Publishers, "Id", "Name");
     }
+
+    public IActionResult Users()
+    {
+        var users = _context.Users.ToList();
+        return View(users);
+    }
+
+    public IActionResult ApproveUser(Guid id)
+    {
+        var user = _context.Users.Find(id);
+        if (user != null)
+        {
+            user.IsApproved = true;
+            _context.SaveChanges();
+        }
+        return RedirectToAction("Users");
+    }
+
+    public IActionResult DeleteUser(Guid id)
+    {
+        var user = _context.Users.Find(id);
+        if (user != null)
+        {
+            _context.Users.Remove(user);
+            _context.SaveChanges();
+        }
+        return RedirectToAction("Users");
+    }
+    public IActionResult AdminPanel()
+    {
+        return View();
+    }
+    public IActionResult News()
+    {
+        var news = _context.News.OrderByDescending(n => n.CreatedAt).ToList();
+        return View(news);
+    }
+
+    public IActionResult CreateNews()
+    {
+        return View();
+    }
+
+    [HttpPost]
+    public IActionResult CreateNews(News model)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        _context.News.Add(model);
+        _context.SaveChanges();
+
+        return RedirectToAction("News");
+    }
+
+    [HttpGet]
+    public IActionResult DeleteNews(Guid id)
+    {
+        var news = _context.News.Find(id);
+        if (news != null)
+        {
+            _context.News.Remove(news);
+            _context.SaveChanges();
+        }
+
+        return RedirectToAction("News");
+    }
+
 }

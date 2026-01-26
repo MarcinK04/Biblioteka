@@ -74,4 +74,39 @@ public class EmployeeController : Controller
 
         return RedirectToAction("BorrowAdmin");
     }
+    public IActionResult Panel()
+    {
+        return View();
+    }
+    public IActionResult Readers()
+    {
+        var readers = _context.Users
+            .Where(u => u.Role == UserRole.User)
+            .ToList();
+
+        return View(readers);
+    }
+
+    public IActionResult BlockReader(Guid id)
+    {
+        var user = _context.Users.Find(id);
+        if (user != null)
+        {
+            user.IsApproved = false;
+            _context.SaveChanges();
+        }
+        return RedirectToAction("Readers");
+    }
+
+    public IActionResult DeleteReader(Guid id)
+    {
+        var user = _context.Users.Find(id);
+        if (user != null)
+        {
+            _context.Users.Remove(user);
+            _context.SaveChanges();
+        }
+        return RedirectToAction("Readers");
+    }
+
 }
