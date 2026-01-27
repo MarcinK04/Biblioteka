@@ -32,6 +32,14 @@ public class EmployeeController : Controller
         return View(books);
     }
 
+    [HttpPost]
+    public IActionResult UpdateStock(Guid id, int stock)
+    {
+        var book = _context.Books.Find(id);
+        book.Stock = stock;
+        _context.SaveChanges();
+        return RedirectToAction("Stock");
+    }
     public IActionResult BorrowAdmin()
     {
         var borrows = _context.BorrowItems
